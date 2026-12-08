@@ -139,7 +139,7 @@ test('removing a platinum unticks only the PLATINUM trophy', async () => {
   assert.equal(ug.status, 'COMPLETED');
 });
 
-/*// INTENTIONAL RED (Bug 1): commit everything above first, then fix the route
+// INTENTIONAL RED (Bug 1): commit everything above first, then fix the route
 test('a PLATINUM game cannot change status via the library route', async () => {
   const u = await userWithGame();
   await tick(u, lowTrophyId);
@@ -147,4 +147,4 @@ test('a PLATINUM game cannot change status via the library route', async () => {
   await recordPlat(u);
   const res = await u.agent.post(routes.library(gameId)).set('X-Forwarded-For', u.ip).send({ status: 'PLAYING' });
   assert.equal(res.status, 409);
-});*/
+});
