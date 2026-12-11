@@ -248,13 +248,18 @@ app.post(
         const errors = validationResult(req);
 
         if (!errors.isEmpty()) {
+            const safeErrors = errors.array().map(error => ({
+                field: error.path,
+                msg: error.msg
+            }));
+
             return res.status(400).json({
-                errors: errors.array()
+                errors: safeErrors
             });
         }
 
         try {
-            const { username, email, password } = req.body;
+            const { username, email, password } = req.body ?? {};
 
             const hashedPassword = await bcrypt.hash(
                 password,
@@ -298,7 +303,7 @@ app.post(
 
 // User login endpoint
 app.post('/api/auth/login', authLimiter, async (req, res) => {
-    const { username, password } = req.body;
+    const { username, password } = req.body ?? {};
 
     if (
         typeof username !== 'string' ||
@@ -400,7 +405,7 @@ app.get('/api/auth/me', requireAuth, async (req, res) => {
 });
 
 app.post('/api/games/:id/library', requireAuth, async (req, res) => {
-    const status = req.body.status;
+    const status = req.body.status ?? {};
     const validStatuses = [
         'WANT_TO_PLAY',
         'PLAYING',
@@ -422,6 +427,12 @@ app.post('/api/games/:id/library', requireAuth, async (req, res) => {
                 }
             }
         });
+
+        if (existingUserGame?.status === 'PLATINUM') {
+            return res.status(409).json({
+                error: 'Remove your Platinum record before changing the library status'
+            });
+        }
 
         const result = await prisma.userGame.upsert({
             where: {

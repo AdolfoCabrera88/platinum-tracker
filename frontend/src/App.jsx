@@ -1,4 +1,4 @@
-import { Routes, Route, BrowserRouter } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import GamesListPage from './pages/GamesListPage';
 import GameDetailsPage from './pages/GameDetailsPage';
 import RegisterPage from './pages/RegisterPage';
@@ -13,7 +13,6 @@ function App() {
  
 
   return (
-    <BrowserRouter>
       <div className="app-container"> 
         <Navbar />
         <Routes>
@@ -26,7 +25,6 @@ function App() {
           <Route path="/journal" element={<ProtectedRoute><JournalPage /></ProtectedRoute>} />
         </Routes>
       </div>
-    </BrowserRouter>
   )
 }
 

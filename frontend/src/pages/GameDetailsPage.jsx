@@ -2,7 +2,7 @@ import { useParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { API_URL } from '../config';
+import { apiFetch } from '../api';
 import TrophyItem from '../components/TrophyItem.jsx';
 import ProgressBar from '../components/ProgressBar.jsx'
 import PlatinumForm from '../components/PlatinumForm.jsx';
@@ -38,9 +38,7 @@ const GameDetailsPage = () => {
                 setLoading(true);
                 setError(null);
 
-                const response = await fetch(`${API_URL}/games/${id}`, {
-                    credentials: 'include'
-                });
+                const response = await apiFetch(`/games/${id}`)
                 if (!response.ok) {
                     throw new Error(`HTTP error! Status: ${response.status}`);
                 }
@@ -63,15 +61,9 @@ const GameDetailsPage = () => {
             return;
         }
         try {
-        const response = await fetch(`${API_URL}/games/${id}/library`, {
+        const response = await apiFetch(`/games/${id}/library`, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            credentials: 'include',
-            body: JSON.stringify({ 
-                status: newStatus 
-            })
+            body: { status: newStatus }
         });
         if(!response.ok) {
             setStatusErr('Failed to update status');
@@ -89,11 +81,9 @@ const GameDetailsPage = () => {
 
     const handleTrophyChange = async (trophy) => {
     try {
-        const response = await fetch(`${API_URL}/trophies/${trophy.id}/progress`, {
+        const response = await apiFetch(`/trophies/${trophy.id}/progress`, {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({ earned: !trophy.earned })
+            body: { earned: !trophy.earned }
         });
         if (!response.ok) {
             setStatusErr('Failed to update trophy');
@@ -115,13 +105,9 @@ const GameDetailsPage = () => {
         setPlatinumErr(null);
 
         try {
-            const response = await fetch(`${API_URL}/games/${id}/platinum`, {
+            const response = await apiFetch(`/games/${id}/platinum`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                credentials: 'include',
-                body: JSON.stringify(values)
+                body: (values)
             });
 
             if (!response.ok) {

@@ -1,6 +1,6 @@
 import {useState, useEffect} from 'react';
 import { Link } from 'react-router-dom';
-import { API_URL } from '../config';
+import { apiFetch } from '../api';
 import JournalEntry from '../components/JournalEntry';
 import PlatinumForm from '../components/PlatinumForm';
 
@@ -19,9 +19,7 @@ const JournalPage = () => {
                 setLoading(true);
                 setError(null);
 
-                const response = await fetch(`${API_URL}/profile/journal`, {
-                    credentials: 'include',
-                });
+                const response = await apiFetch(`/profile/journal`);
 
                 if (!response.ok) {
                     throw new Error('Failed to fetch journal entries');
@@ -42,15 +40,10 @@ const JournalPage = () => {
         setEditErr(null);
 
         try {
-            const response = await fetch(
-                `${API_URL}/games/${entry.game_id}/platinum`,
+            const response = await apiFetch(`/games/${entry.game_id}/platinum`,
                 {
                     method: 'PATCH',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    credentials: 'include',
-                    body: JSON.stringify(values)
+                    body: (values)
                 }
             );
 
@@ -82,9 +75,8 @@ const JournalPage = () => {
         setActionErr(null);
 
         try {
-            const response = await fetch(`${API_URL}/games/${entry.game_id}/platinum`, {
-                method: 'DELETE',
-                credentials: 'include'
+            const response = await apiFetch(`/games/${entry.game_id}/platinum`, {
+                method: 'DELETE'
             })
 
             const result = await response.json().catch(() => ({}))

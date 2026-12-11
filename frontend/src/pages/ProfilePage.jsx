@@ -1,6 +1,6 @@
 import {useState, useEffect} from 'react';
 import { Link } from 'react-router-dom'
-import { API_URL } from '../config';
+import { apiFetch } from '../api';
 
 const ProfilePage = () => {
     const [loading, setLoading] = useState(true);
@@ -13,9 +13,7 @@ const ProfilePage = () => {
                 setLoading(true);
                 setError(null);
                 
-                const response = await fetch(`${API_URL}/profile/stats`, {
-                    credentials: 'include',
-                });
+                const response = await apiFetch(`/profile/stats`);
 
                 if (!response.ok) {
                     throw new Error('Failed to fetch profile data');

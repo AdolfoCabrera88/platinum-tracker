@@ -130,8 +130,8 @@ function RegisterPage() {
 
                 {errors.length > 0 && (
                     <div className="error" role="alert">
-                        {errors.map((message) => (
-                            <p key={message}>{message}</p>
+                        {errors.map((message, index) => (
+                            <p key={`${message}-${index}`}>{message}</p>
                         ))}
                     </div>
                 )}
