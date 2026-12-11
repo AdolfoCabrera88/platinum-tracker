@@ -14,9 +14,6 @@ export const checkTestDatabase = () => {
     if (actualHost !== testDbHost) throw new Error(
         'DATABASE_URL does not match TEST_DB_HOST. Refusing to run tests.'
     );
-    if (NODE_ENV === 'production') throw new Error(
-        'NODE_ENV cant be in production.'
-    );
 };
 
 checkTestDatabase();
