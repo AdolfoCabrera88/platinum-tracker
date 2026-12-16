@@ -81,6 +81,7 @@ Platinum Tracker is a personal trophy-tracking application for PlayStation playe
 
 - Render
 - GitHub
+- Github Actions
 
 
 # Run Locally
@@ -100,14 +101,14 @@ cd platinum-tracker
 2. Install backend dependencies
 
 cd backend
-npm install
+```npm install```
 
 3. Install frontend dependencies
 
 Open another terminal:
 
 cd frontend
-npm install
+```npm install```
 
 4. Create the backend environment file
 
@@ -121,9 +122,11 @@ DATABASE_URL = your_neon_database_url        (PostgreSQL connection string for t
 
 JWT_SECRET = your_generated_secret     (Secret used to sign and verify JWT authentication tokens.)
 
-JWT_EXPIRATION_TIME= 3600        (JWT lifetime in seconds. The application converts this value to milliseconds when creating the token expiration time.) **Important:** `JWT_EXPIRATION_TIME=3600` is just an example meaning **1 hour**, not a required value.
+JWT_EXPIRATION_TIME= 3600        (JWT lifetime in seconds. The application converts this value to milliseconds when creating the token expiration time.) **Important:** ```JWT_EXPIRATION_TIME=3600``` is just an example meaning **1 hour**, not a required value.
 
 CLIENT_ORIGIN= http://localhost:5173             (Frontend origin allowed to make requests to the backend. For local development, use http://localhost:5173.)
+
+TEST_DB_HOST = ep-your-dev-branch-123456          (the test safety guard compares it with DATABASE_URL)
 
 Generate a JWT secret
 You can generate a secure random secret with: 
@@ -173,36 +176,41 @@ http://localhost:5173
 
 Open the frontend URL shown by Vite in your browser.
 
+9. Run the automated backend tests
+
+The tests use a separate Neon development branch. Do not point DATABASE_URL at the production database. 
+
+From backend: ```npx prisma migrate deploy```       
+              ```npm test```
+
+The tests create temporary users and fixture data and clean them up afterward.
 
 # Security
 
 ## What is implemented
+
 - Passwords: hashed with bcrypt. Never stored or logged in plain text.
-- Sessions: a JWT in an HttpOnly cookie, so page JavaScript can't read it.
-  The cookie is Secure in production and SameSite=Lax. Login and register
-  share one cookie helper, so the flags can't drift apart.
-- Security headers: `helmet`, configured so cover images still load.
-- Rate limiting: `express-rate-limit` on login and register
-`trust proxy` is set so limits key on the real
-  client IP behind Render's proxy.
-- Input handling: request bodies capped at 10kb. Inputs are type-checked, and Platinum hours and difficulty are
-  range-checked. Prisma uses parameterized queries.
-- Authorization: protected routes use `requireAuth`. Users can only read
-  and change their own library, trophies and Platinum records.
+- Sessions: JWT authentication uses an HttpOnly cookie, so page JavaScript cannot read the token. The cookie is Secure in production and uses SameSite=Lax. Login and register share one cookie helper so the security flags cannot drift apart.
+- Security headers: Helmet is enabled and configured so cover images still load.
+-  Rate limiting: express-rate-limit protects login and registration. trust proxy is configured so limits key on the real client IP behind Render's proxy.
+- Input handling: request bodies are capped at 10 KB. Inputs are type-checked, and Platinum hours and difficulty are range-checked. Prisma uses parameterized queries.
+- Validation errors: validation responses return only the relevant field and message, rather than echoing submitted values such as passwords.
+- Authorization: protected routes use requireAuth. Users can only read and change their own library, trophies, and Platinum records.
+- Platinum status protection: a user cannot overwrite a recorded Platinum by changing the library status. The Platinum record must be removed first.
+- Request handling: missing request bodies are rejected with a 400 response instead of causing an internal server error.
 - Errors: server failures return 500, not 200 with an error body.
-- Dependencies: `npm audit` reviewed in backend and frontend. Dependabot
-  config committed.
-- Secrets: no `.env` in git history. Production secrets live in Render environment variables.
-- Verified live: cookie flags checked on the deployed site; test accounts
-  removed.
+- Dependencies: npm audit was reviewed in the backend and frontend. Dependabot configuration is committed.
+- Secrets: no .env files are committed. Production secrets live in Render environment variables.
+- CI: backend tests run automatically through GitHub Actions.
+- Live verification: cookie flags were checked on the deployed site and test accounts were removed.
 
 ## What is NOT implemented
-- No CSRF tokens. I rely on SameSite=Lax plus JSON requests. That reduces
-  the risk but is not a substitute.
+
+- No CSRF tokens. I rely on SameSite=Lax plus JSON requests. That reduces the risk but is not a substitute.
 - No email verification. Anyone can register with any email address.
 - No password reset. A forgotten password means the account is lost.
 - No account deletion.
-- No automated tests. Security behavior was verified by hand.
+- No frontend automated tests. Frontend behavior is currently verified manually.
 
 # API Overview
 
@@ -238,8 +246,6 @@ POST   /api/games/:id/library
 
 The Platinum endpoints require authentication and only allow users to modify their own Platinum records.
 
-
-
 # Design Decisions
 
 ## Seeded Data Instead of Live PSN Data
@@ -268,10 +274,54 @@ During development, one of my Neon migrations failed when I tried running it thr
 
 # Testing
 
-At the moment, the application has undergone manual testing using the major flows such as authentication, tracking of trophies, creation, editing, deletion of platinum, journal and profile features.
+The backend has automated tests using Node's built-in test runner and Supertest.
 
-At the moment there is no automation test.
+## What's Covered
 
+The automated suite covers authentication behavior including:
+
+- Registration
+- Duplicate registration
+- Weak passwords
+- Wrong passwords
+- Missing fields
+- Missing request bodies
+- Non-string input
+- Session handling
+- Logout
+- Rate limiting
+
+The Platinum lifecycle is also tested, including:
+
+- Preventing a Platinum record when trophies are incomplete
+- Successfully recording a Platinum
+- Preventing another user from modifying the record
+- Removing a Platinum
+- Unticking only the Platinum trophy when the record is removed
+
+## Test Safety
+
+Each test creates its own user and fixture data rather than relying on permanent records. Test data is cleaned up after the suite finishes.
+
+## Running Tests
+
+From backend: npm test
+
+The test database must be a separate development branch, and TEST_DB_HOST must contain the hostname for that branch.
+
+## Continuous Integration
+
+GitHub Actions automatically runs the backend test suite on pushes to main and on pull requests. The workflow uses GitHub Secrets for the development database credentials and other test environment variables.
+
+## What Testing Caught
+
+The automated tests exposed several real bugs during development:
+
+- Password leakage: validation errors originally returned submitted values, which could have caused a password to appear in an error response. The validation response was changed to return only the field and message.
+
+- Empty request bodies: an empty login request originally caused a 500 because req.body could be undefined. The route now safely handles missing bodies and returns a 400 response.
+
+- Platinum status bypass: the library endpoint could previously overwrite a PLATINUM status using a user-controlled status value. The route now checks the existing record and returns 409 until the Platinum record is removed.
 
 # Known Limitations
 
