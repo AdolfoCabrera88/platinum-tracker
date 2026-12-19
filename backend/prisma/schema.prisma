@@ -27,6 +27,7 @@ model Game {
   cover_url          String
   platforms          String[]
   release_date       DateTime
+  igdb_id            Int? @unique
   user_games         UserGame[]
   trophies           Trophy[]
   platinum_records   PlatinumRecord[]
