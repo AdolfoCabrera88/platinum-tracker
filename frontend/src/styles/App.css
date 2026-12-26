@@ -55,6 +55,16 @@ body {
   min-width: 320px;
 }
 
+.app-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-container > main {
+  flex: 1;
+}
+
 button,
 input,
 select,
@@ -67,8 +77,8 @@ button {
 }
 
 a {
-  color: inherit;
   text-decoration: none;
+  color: inherit; text-decoration: none;
 }
 
 img {
@@ -105,10 +115,9 @@ input:focus-visible {
 /* ------------------ Section ------------------ */
 
 .section {
-  padding: 50px 6%;
+  padding: 50px 5%;
   margin: 0 auto;
 
-  object-fit: cover;
   max-width: 1200px;
 }
 
@@ -209,6 +218,26 @@ input:focus-visible {
   align-items: center;
   gap: 14px;
 }
+/* Footer -----------------------*/
+
+.site-footer {
+  padding: 24px 5%;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+  background: var(--bg-main);
+
+  border-top: 1px solid var(--border);
+}
+
+.site-footer a {
+  color: var(--text-secondary);
+  text-decoration: underline;
+}
+
+.site-footer a:hover {
+   color: var(--blue-bright); 
+}
 
 /* Button */
 
@@ -278,8 +307,6 @@ input:focus-visible {
   background: rgba(22, 131, 255, 0.08);
 
   transform: translateY(-2px);
-
-  display: inline-block;
 }
 
 .btn-danger {
@@ -301,6 +328,12 @@ input:focus-visible {
     border-color 0.2s ease,
     background 0.2s ease,
     transform 0.2s ease;
+}
+
+.btn-danger:hover {
+  border-color: var(--danger);
+  background: rgba(255, 70, 70, 0.12);
+  transform: translateY(-2px);
 }
 
 .toggle-group {
@@ -367,11 +400,9 @@ input:focus-visible {
 
 /* ---------------------------- game details page -------------------------- */
 .game-details-page {
-  min-height: 100vh;
   padding: 40px 32px;
-  background: var(--bg);
-  color: var(--text);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-main);
+  color: var(--text-primary);
 }
 
 /* GAME CARD */

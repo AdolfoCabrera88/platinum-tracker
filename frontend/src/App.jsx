@@ -7,6 +7,7 @@ import ProfilePage from './pages/ProfilePage';
 import './styles/App.css';
 import ProtectedRoute from './components/ProtectedRoute';
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 import JournalPage from './pages/JournalPage';
 
 function App() {
@@ -24,6 +25,7 @@ function App() {
           <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
           <Route path="/journal" element={<ProtectedRoute><JournalPage /></ProtectedRoute>} />
         </Routes>
+        <Footer />
       </div>
   )
 }
